@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conecta Lenguas ✨ Pink Edition</title>
+    <style>
+        :root {
+            --rosa-pastel: #ffdeeb;
+            --rosa-fuerte: #ff85a2;
+            --rosa-oscuro: #f06292;
+            --blanco-soft: #fffafa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--rosa-pastel);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #4a4a4a;
+        }
+
+        .card {
+            background: var(--blanco-soft);
+            padding: 2.5rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 133, 162, 0.2);
+            width: 85%;
+            max-width: 380px;
+            text-align: center;
+            border: 2px solid white;
+        }
+
+        h1 { 
+            color: var(--rosa-oscuro); 
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        p { font-size: 0.9rem; color: #888; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 1.2rem;
+            border: 2px solid var(--rosa-pastel);
+            border-radius: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus { border-color: var(--rosa-fuerte); }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 15px;
+            background-color: var(--rosa-fuerte);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--rosa-oscuro);
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(240, 98, 146, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: var(--rosa-oscuro);
+        }
+
+        #timer-container {
+            height: 8px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #timer-bar {
+            height: 100%;
+            background: var(--rosa-fuerte);
+            width: 100%;
+            transition: width 1s linear;
+        }
+
+        .pregunta-box {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 1.5rem 0;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Conecta Lenguas ✨</h1>
+    
+    <div id="login-screen">
+        <p>Aprender idiomas requiere paciencia y mucha resiliencia. 💕</p>
+        <input type="text" id="usuario" placeholder="Escribe tu nombre aquí...">
+        <button onclick="empezarJuego()">Empezar ✨</button>
+    </div>
+
+    <div id="quiz-screen" style="display:none;">
+        <div class="stats">
+            <span>Puntos: <span id="puntos">0</span></span>
+            <span>Tiempo: <span id="tiempo">20</span>s</span>
+        </div>
+        <div id="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+        
+        <div class="pregunta-box" id="pregunta-texto"></div>
+        <div id="opciones"></div>
+    </div>
+
+    <div id="result-screen" style="display:none;">
+        <h2>¡Lo lograste! 🌸</h2>
+        <p style="font-size: 1.2rem;">Tu puntaje: <strong id="puntaje-final"></strong></p>
+        <p id="mensaje-nivel" style="font-style: italic;"></p>
+        <button onclick="location.reload()">Volver a intentar 🎀</button>
+    </div>
+</div>
+
+<script>
+    const bancoPreguntas = [
+        { q: "Maison (Francés)", options: ["Casa", "Mesa", "Gato"], a: "Casa" },
+        { q: "Hardworking (Inglés)", options: ["Perezoso", "Trabajador", "Triste"], a: "Trabajador" },
+        { q: "Chien (Francés)", options: ["Perro", "Caballo", "Pez"], a: "Perro" },
+        { q: "Achievement (Inglés)", options: ["Logro", "Fracaso", "Esfuerzo"], a: "Logro" }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let timeLeft = 20;
+    let timer;
+
+    function empezarJuego() {
+        const user = document.getElementById("usuario").value;
+        if(!user) return alert("¡Dinos tu nombre para empezar! ✨");
+        
+        localStorage.setItem("user_aesthetic", user);
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        
+        proximaPregunta();
+        iniciarContador();
+    }
+
+    function proximaPregunta() {
+        if(currentIdx >= bancoPreguntas.length) return terminarJuego();
+
+        const data = bancoPreguntas[currentIdx];
+        document.getElementById("pregunta-texto").innerText = data.q;
+        const container = document.getElementById("opciones");
+        container.innerHTML = "";
+
+        data.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.innerText = opt;
+            btn.onclick = () => verificar(opt, data.a);
+            container.appendChild(btn);
+        });
+    }
+
+    function verificar(select, correcta) {
+        if(select === correcta) {
+            score += 25;
+            document.getElementById("puntos").innerText = score;
+        }
+        currentIdx++;
+        proximaPregunta();
+    }
+
+    function iniciarContador() {
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById("tiempo").innerText = timeLeft;
+            document.getElementById("timer-bar").style.width = (timeLeft / 20 * 100) + "%";
+            
+            if(timeLeft <= 0) terminarJuego();
+        }, 1000);
+    }
+
+    function terminarJuego() {
+        clearInterval(timer);
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+        
+        document.getElementById("puntaje-final").innerText = score;
+
+        let mensaje = "¡Sigue adelante! La persistencia es tu mayor virtud. ☁️";
+        if(score >= 75) mensaje = "¡Increíble! Tu esfuerzo está dando frutos. 🌷";
+        
+        document.getElementById("mensaje-nivel").innerText = mensaje;
+    }
+</script>
+
+</body>
+</html>
